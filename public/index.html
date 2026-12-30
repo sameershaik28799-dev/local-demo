@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Location Demo</title>
+</head>
+<body>
+    <h2>Click the button to continue</h2>
+    <button onclick="getLocation()">Continue</button>
+    <p id="status"></p>
+
+    <script>
+    function getLocation() {
+        if (!navigator.geolocation) {
+            document.getElementById('status').textContent = "Browser does not support geolocation";
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                document.getElementById('status').textContent =
+                    `Latitude: ${lat}, Longitude: ${lon}, Accuracy: ${accuracy}m`;
+
+                // Send to backend
+                fetch('/api/location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lon,
+                        accuracy: accuracy,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+            },
+            function(error) {
+                // User refused or retrieval failed
+                document.getElementById('status').textContent =
+                    "Location acquisition failed: " + error.message;
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+    </script>
+</body>
+</html>
